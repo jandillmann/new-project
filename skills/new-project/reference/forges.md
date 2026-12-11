@@ -6,7 +6,7 @@ Each forge holds the repository, the issues and the CI. Its CLI goes into the de
 
 CLI `gh`. Templates `templates/ci/github/` go to `.github/workflows/`.
 
-- `ci.yml` runs `just check` and `nix flake check` in parallel on hosted runners. The `check` job caches the Cargo registry and `target` (Rust) or the pnpm store (TypeScript). `release.yml` creates the release with the git-cliff notes of the tag. `renovate.yml` runs Renovate once a week from the dev shell.
+- `ci.yml` runs `just check` and `nix flake check` in parallel on hosted runners. The `check` job caches the Cargo registry and `target` (Rust) or the pnpm store (TypeScript). `release.yml` creates the release with the section of the tag in `CHANGELOG.md`, without Nix. `renovate.yml` runs Renovate once a week from the dev shell.
 - Before the first push, check the versions of the actions (`actions/checkout`, `cachix/install-nix-action`). Renovate keeps them current after that.
 - The user sets up by hand: the secret `RENOVATE_TOKEN`, a fine-grained token of the repo with read and write access to contents, commit statuses, issues, pull requests and workflows, and read access to Dependabot alerts (Renovate docs, GitHub platform). The hosted Renovate app works too, but it does not run the `postUpgradeTasks` of `renovate.json`; a Rust toolchain bump then needs `nix flake update rust-overlay` by hand.
 
