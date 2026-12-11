@@ -1,0 +1,30 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "semanticCommits": "enabled",
+  "semanticCommitScope": "deps",
+  "minimumReleaseAge": "7 days",
+  "prHourlyLimit": 0,
+  "reviewers": ["@@FORGE_USER@@"],
+  "nix": {
+    "enabled": true
+  },
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["* 0-5 1,15 * *"]
+  },
+  "packageRules": [
+    {
+      "matchPackageNames": ["*"],
+      "semanticCommitType": "build"
+    },
+    {
+      "description": "flake.lock pins rust-overlay, which must know the new toolchain or the dev shell fails to evaluate",
+      "matchFileNames": ["rust-toolchain.toml"],
+      "postUpgradeTasks": {
+        "commands": ["nix flake update rust-overlay"],
+        "fileFilters": ["flake.lock"]
+      }
+    }
+  ]
+}

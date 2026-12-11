@@ -1,0 +1,89 @@
+# Local settings such as DEPLOY_HOST, not in git.
+set dotenv-filename := ".env.local"
+
+# Build jobs by the free memory: 1.5 GB each after 1 GB for the rest, between 1 and all cores. A CARGO_BUILD_JOBS of the environment wins.
+export CARGO_BUILD_JOBS := env("CARGO_BUILD_JOBS", `cat /proc/meminfo 2>/dev/null | awk -v cores="$(getconf _NPROCESSORS_ONLN)" '/^MemAvailable:/ { jobs = int(($2 / 1048576 - 1) / 1.5) } END { if (jobs == "") jobs = cores; print (jobs < 1 ? 1 : jobs > cores ? cores : jobs) }'`)
+
+# Show the available recipes
+default:
+    @just --list
+
+# Format check, clippy, tests and git hooks
+check: fmt-check lint test
+    prek run --all-files
+
+# Format the Rust sources and the flake
+fmt:
+    cargo fmt --all
+    nix fmt
+
+# Fail on unformatted Rust sources
+fmt-check:
+    cargo fmt --all --check
+
+# Run clippy
+lint:
+    cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
+
+# Run all tests
+test:
+    cargo test --locked --workspace --all-targets --all-features
+
+# VARIANT app: a program, not a library
+# Run the app on its port
+dev:
+    PORT=@@PORT@@ cargo run
+# END VARIANT
+
+# Show outdated dependencies
+outdated:
+    cargo outdated --root-deps-only
+
+# Release build with tests and git hooks in the Nix sandbox
+ci:
+    nix flake check
+
+# VARIANT docker
+# Build the docker image with nix and load it into docker
+image:
+    nix build .#docker --out-link target/docker-image
+    docker load < target/docker-image
+
+# Load the image on DEPLOY_HOST and recreate DEPLOY_SERVICE of the compose project in DEPLOY_DIR
+deploy:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    : "${DEPLOY_HOST:?set DEPLOY_HOST in .env.local, for example user@example.com}"
+    : "${DEPLOY_DIR:?set DEPLOY_DIR, the directory of the compose project on the host}"
+    : "${DEPLOY_SERVICE:?set DEPLOY_SERVICE, the name of the service}"
+    if [ -n "$(git status --porcelain)" ]; then echo "working tree is dirty"; exit 1; fi
+    {{ just_executable() }} image
+    tag="$(git describe --always)"
+    docker tag @@NAME@@:latest "@@NAME@@:$tag"
+    docker save "@@NAME@@:$tag" | gzip | ssh "$DEPLOY_HOST" docker load
+    # The compose file on the host references the image as `image: @@NAME@@:<tag>`.
+    ssh "$DEPLOY_HOST" "cd $DEPLOY_DIR \
+        && sed -i 's|image: @@NAME@@:.*|image: @@NAME@@:$tag|' compose.yaml \
+        && docker compose up -d --no-deps $DEPLOY_SERVICE"
+# END VARIANT
+
+# Preview the changelog entries for the unreleased commits
+changelog:
+    git-cliff --unreleased
+
+# Bump the version, write the changelog, commit and tag; push yourself: release 0.2.0
+release version:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if ! [[ "{{ version }}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then echo "version must be X.Y.Z"; exit 1; fi
+    if [ "$(git branch --show-current)" != main ]; then echo "not on main"; exit 1; fi
+    if [ -n "$(git status --porcelain)" ]; then echo "working tree is dirty"; exit 1; fi
+    if git rev-parse -q --verify "refs/tags/{{ version }}" >/dev/null; then echo "tag {{ version }} exists"; exit 1; fi
+    cargo set-version --workspace "{{ version }}"
+    git-cliff --tag "{{ version }}" --output CHANGELOG.md
+    # git-cliff ends with blank lines; the end-of-file hook wants exactly one newline.
+    printf '%s\n' "$(cat CHANGELOG.md)" > CHANGELOG.md.tmp && mv CHANGELOG.md.tmp CHANGELOG.md
+    git add Cargo.toml Cargo.lock CHANGELOG.md
+    git commit -m "chore(release): {{ version }}"
+    git tag -a "{{ version }}" -m "{{ version }}"
+    echo "Push with: git push --atomic origin main {{ version }}"

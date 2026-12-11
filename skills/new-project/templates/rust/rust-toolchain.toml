@@ -1,0 +1,4 @@
+[toolchain]
+channel = "@@RUST_VERSION@@"
+components = ["rust-src", "rustfmt", "clippy"]
+profile = "default"

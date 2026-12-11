@@ -1,0 +1,17 @@
+# Merge into Cargo.toml. For a workspace, each member sets `[lints] workspace = true`.
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+as_conversions = "warn"
+unwrap_used = "warn"
+allow_attributes = "warn"
+allow_attributes_without_reason = "warn"
+
+[profile.dev]
+# Test binaries with full debug info write tens of GiB per check.
+debug = "line-tables-only"
+
+[profile.release]
+overflow-checks = true
