@@ -3,6 +3,12 @@
 All notable changes to new-project are in this file, the newest first.
 `just release` writes the section of a version from the commit messages since the version before it.
 
+## [0.1.1] - 2026-12-11
+
+### Performance
+
+- Create the github release from CHANGELOG.md without nix (`9391ca6`)
+
 ## [0.1.0] - 2026-12-11
 
 ### Added

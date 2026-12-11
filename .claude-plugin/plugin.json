@@ -1,6 +1,6 @@
 {
   "name": "new-project",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Start a new project with a reproducible setup (Nix flake, direnv, just, prek hooks, Conventional Commits, git-cliff, Renovate, CI) and an issue-driven way of work with one orchestrator agent and one sub-agent per issue.",
   "author": {
     "name": "Jan Dillmann",
