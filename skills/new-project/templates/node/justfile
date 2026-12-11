@@ -1,0 +1,85 @@
+# Local settings such as DEPLOY_HOST, not in git.
+set dotenv-filename := ".env.local"
+
+# Show the available recipes
+default:
+    @just --list
+
+# Lint, type check, tests and the git hooks on all files
+check: lint typecheck test
+    prek run --all-files
+
+# Format the sources and the flake
+fmt:
+    pnpm format
+    nix fmt
+
+# Prettier check and ESLint
+lint:
+    pnpm lint
+
+# Type check
+typecheck:
+    pnpm check
+
+# Unit and integration tests
+test:
+    pnpm test
+
+# Playwright tests
+e2e:
+    pnpm test:e2e
+
+# The checks of the flake in the Nix sandbox: the git hooks, and the package and the VM test when the flake has them
+ci:
+    nix flake check
+
+# Start the dev server
+dev:
+    pnpm dev --port @@PORT@@
+
+# VARIANT postgres
+# Start the Postgres of compose.yaml
+up:
+    docker compose up -d --wait
+
+# Stop the Postgres of compose.yaml
+down:
+    docker compose down
+# END VARIANT
+
+# VARIANT nix-package
+# Update the hash of the pnpm dependencies in nix/package.nix after a change of pnpm-lock.yaml
+pnpm-hash:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    sed -i -E 's|^    hash = "[^"]*";|    hash = "";|' nix/package.nix
+    got=$( (nix build --no-link .#default.pnpmDeps 2>&1 || true) | sed -n -E 's/^ *got: *(sha256-[^ ]+).*/\1/p' | tail -n 1)
+    if [ -z "$got" ]; then echo "no hash mismatch reported"; exit 1; fi
+    sed -i -E "s|^    hash = \"\";|    hash = \"$got\";|" nix/package.nix
+    echo "$got"
+# END VARIANT
+
+# Show outdated dependencies
+outdated:
+    pnpm outdated
+
+# Preview the changelog entries for the unreleased commits
+changelog:
+    git-cliff --unreleased
+
+# Set the version, write the changelog, commit and tag on main; push yourself: release 0.2.0
+release version:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if ! [[ "{{ version }}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then echo "version must be X.Y.Z"; exit 1; fi
+    if [ "$(git branch --show-current)" != main ]; then echo "not on main"; exit 1; fi
+    if [ -n "$(git status --porcelain)" ]; then echo "working tree is dirty"; exit 1; fi
+    if git rev-parse -q --verify "refs/tags/{{ version }}" >/dev/null; then echo "tag {{ version }} exists"; exit 1; fi
+    pnpm version "{{ version }}" --no-git-tag-version
+    git-cliff --unreleased --tag "{{ version }}" --prepend CHANGELOG.md
+    pnpm exec prettier --write CHANGELOG.md package.json
+    git add package.json CHANGELOG.md
+    git commit -m "chore(release): {{ version }}"
+    git tag -a "{{ version }}" -m "{{ version }}"
+    echo "Push with: git push --atomic origin main {{ version }}"

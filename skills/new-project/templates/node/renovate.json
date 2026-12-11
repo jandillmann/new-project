@@ -1,0 +1,45 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "semanticCommits": "enabled",
+  "semanticCommitScope": "deps",
+  "minimumReleaseAge": "7 days",
+  "prHourlyLimit": 0,
+  "internalChecksFilter": "strict",
+  "reviewers": ["@@FORGE_USER@@"],
+  "nix": {
+    "enabled": true
+  },
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["* 0-5 1,15 * *"]
+  },
+  "packageRules": [
+    {
+      "matchPackageNames": ["*"],
+      "semanticCommitType": "build"
+    },
+    {
+      "description": "lock file maintenance for flake.lock only; pnpm-lock.yaml follows the updates",
+      "matchManagers": ["!nix"],
+      "matchUpdateTypes": ["lockFileMaintenance"],
+      "enabled": false
+    },
+    {
+      "description": "@types/node follows the major version of Node.js in flake.nix and the CI",
+      "matchPackageNames": ["@types/node"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
+      "description": "@playwright/test follows playwright-driver of nixpkgs, whose browsers the dev shell uses",
+      "matchPackageNames": ["@playwright/test"],
+      "enabled": false
+    }
+  ],
+  "postUpgradeTasks": {
+    "commands": ["just pnpm-hash"],
+    "fileFilters": ["nix/package.nix"],
+    "executionMode": "branch"
+  }
+}
