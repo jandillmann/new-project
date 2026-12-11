@@ -1,0 +1,15 @@
+{
+  "name": "jandillmann",
+  "owner": {
+    "name": "Jan Dillmann",
+    "url": "https://github.com/jandillmann"
+  },
+  "description": "Claude Code plugins by Jan Dillmann.",
+  "plugins": [
+    {
+      "name": "new-project",
+      "source": "./",
+      "description": "Start a new project with a reproducible setup and an issue-driven way of work with sub-agents."
+    }
+  ]
+}
