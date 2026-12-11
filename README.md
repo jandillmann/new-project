@@ -39,6 +39,6 @@ To work on the skill, add a local checkout as the marketplace: `/plugin marketpl
 
 ## Layout
 
-- `skills/new-project/SKILL.md`: the steps: interview, plan, scaffold, UI proposal, first commit, first issues, handover.
-- `skills/new-project/reference/`: forges, languages, UI checks and known failures.
+- `skills/new-project/SKILL.md`: the steps: interview, plan, forge, scaffold, first issues, handover.
+- `skills/new-project/reference/`: forges, languages, UI, optional service topics and known failures.
 - `skills/new-project/templates/`: the files of the new repository. Its `README.md` maps each to its target path.
