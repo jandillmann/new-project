@@ -1,0 +1,24 @@
+name: release
+
+on:
+  push:
+    tags: ["*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          # git-cliff needs the history back to the previous tag.
+          fetch-depth: 0
+      - uses: cachix/install-nix-action@v31
+      - name: Create the release with the changelog of the tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          nix develop --command git-cliff --latest --strip header | sed 1d > notes.md
+          gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file notes.md

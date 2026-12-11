@@ -1,0 +1,140 @@
+stages:
+  - test
+  - release
+  - deploy
+
+# One pipeline per push: for the merge request when one is open, else for the branch or the tag.
+# A new push cancels the test jobs of the pipeline before it on the same ref.
+workflow:
+  auto_cancel:
+    on_new_commit: interruptible
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+      when: never
+    - if: $CI_COMMIT_BRANCH
+    - if: $CI_COMMIT_TAG
+
+default:
+  interruptible: true
+
+# VARIANT typescript
+.pnpm:
+  image: node:@@NODE_MAJOR@@
+  before_script:
+    - npm install -g "$(node -p "require('./package.json').packageManager")"
+    - pnpm install --frozen-lockfile --store-dir .pnpm-store
+  cache:
+    key:
+      files:
+        - pnpm-lock.yaml
+    paths:
+      - .pnpm-store
+
+lint:
+  stage: test
+  extends: .pnpm
+  script:
+    - pnpm lint
+    - pnpm check
+
+test:
+  stage: test
+  extends: .pnpm
+  script:
+    - pnpm test
+
+# Playwright takes long, so it runs only in the pipeline of a tag.
+e2e:
+  stage: test
+  extends: .pnpm
+  rules:
+    - if: $CI_COMMIT_TAG
+  script:
+    - pnpm exec playwright install --with-deps --only-shell chromium
+    - pnpm test:e2e
+  artifacts:
+    when: on_failure
+    paths:
+      - test-results/
+    expire_in: 1 week
+# VARIANT rust
+check:
+  stage: test
+  image: nixos/nix:@@NIX_IMAGE_VERSION@@
+  variables:
+    NIX_CONFIG: experimental-features = nix-command flakes
+  script:
+    - nix develop --command just check
+# END VARIANT
+
+# The release build, the tests and the git hooks of flake.nix.
+flake:
+  stage: test
+  image: nixos/nix:@@NIX_IMAGE_VERSION@@
+  variables:
+    NIX_CONFIG: experimental-features = nix-command flakes
+  script:
+    - nix flake check
+
+# Creates the GitLab release of a tag. Its notes are the section of the tag in CHANGELOG.md,
+# without the heading, because the release has the tag as its title.
+release:
+  stage: release
+  image: registry.gitlab.com/gitlab-org/cli:@@GLAB_IMAGE_VERSION@@
+  rules:
+    - if: $CI_COMMIT_TAG
+  interruptible: false
+  script:
+    - awk -v tag="$CI_COMMIT_TAG" '/^## /{p = index($0, "## [" tag "]") == 1; next} p' CHANGELOG.md | sed '/./,$!d' > notes.md
+    - test -s notes.md
+  release:
+    tag_name: $CI_COMMIT_TAG
+    name: $CI_COMMIT_TAG
+    description: ./notes.md
+
+# VARIANT deploy
+# Builds and pushes the container image for a git tag. The tag of the image is the git tag.
+publish-image:
+  stage: release
+  image: docker:@@DOCKER_VERSION@@
+  services:
+    - docker:@@DOCKER_VERSION@@-dind
+  rules:
+    - if: $CI_COMMIT_TAG
+  interruptible: false
+  variables:
+    VERSION_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_TAG
+  script:
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+    - docker build -t "$VERSION_TAG" .
+    - docker push "$VERSION_TAG"
+
+# Starts the release on the server and waits for /healthz. Runs only when the CI/CD variables
+# DEPLOY_HOST, DEPLOY_SSH_KEY (file), DEPLOY_KNOWN_HOSTS and DEPLOY_URL are set. The key may run only
+# the deploy script on the host (forced command), which gets the tag as its argument.
+deploy:
+  stage: deploy
+  image: alpine:3
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^\d+\.\d+\.\d+$/ && $DEPLOY_HOST
+  needs: [publish-image]
+  interruptible: false
+  resource_group: production
+  environment:
+    name: production
+    url: $DEPLOY_URL
+  before_script:
+    - apk add --no-cache openssh-client curl
+    # OpenSSH refuses a key without a newline at its end, and a variable can lose it.
+    - (umask 077 && { cat "$DEPLOY_SSH_KEY"; echo; } > /tmp/deploy_key)
+    - printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > /tmp/known_hosts
+  script:
+    - ssh -i /tmp/deploy_key -o UserKnownHostsFile=/tmp/known_hosts -o StrictHostKeyChecking=yes
+      "deploy@$DEPLOY_HOST" "$CI_COMMIT_TAG"
+    - for attempt in $(seq 30); do
+      curl --fail --silent --show-error --output /dev/null "$DEPLOY_URL/healthz" && exit 0;
+      sleep 2;
+      done;
+      exit 1
+# END VARIANT

@@ -1,0 +1,32 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# `check` and `flake` run in parallel. Do not chain them with `needs:`.
+jobs:
+  check:
+    runs-on: @@RUNNER_LABEL@@
+    steps:
+      - uses: actions/checkout@v4
+      # VARIANT rust: keep the built dependencies of the previous run, since the runner deletes the checkout.
+      # The own crates go first, so old builds of them do not pile up. The lock makes a second run wait:
+      # `concurrency:` would cancel the waiting jobs in Gitea.
+      - run: |
+          mkdir -p "$HOME/.cache/@@NAME@@"
+          export CARGO_TARGET_DIR="$HOME/.cache/@@NAME@@/target"
+          nix shell --inputs-from . nixpkgs#util-linux --command flock "$CARGO_TARGET_DIR.lock" sh -ec '
+            nix develop --command cargo clean -p @@NAME@@
+            nix develop --command just check
+          '
+      # VARIANT typescript
+      - run: nix develop --command sh -ec 'pnpm install --frozen-lockfile && just check'
+      # END VARIANT
+
+  flake:
+    runs-on: @@RUNNER_LABEL@@
+    steps:
+      - uses: actions/checkout@v4
+      - run: nix flake check

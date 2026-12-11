@@ -1,0 +1,25 @@
+name: release
+
+on:
+  push:
+    tags: ["*"]
+
+jobs:
+  release:
+    runs-on: @@RUNNER_LABEL@@
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # git-cliff needs the history back to the previous tag.
+          fetch-depth: 0
+      - name: Create the release with the changelog of the tag
+        env:
+          TOKEN: ${{ secrets.GITEA_TOKEN }}
+        run: |
+          nix develop --command git-cliff --latest --strip header | sed 1d > notes.md
+          nix run --inputs-from . nixpkgs#jq -- -n \
+            --arg tag "$GITHUB_REF_NAME" --rawfile body notes.md \
+            '{tag_name: $tag, name: $tag, body: $body}' \
+          | curl --fail-with-body -sS -X POST \
+            -H "Authorization: token $TOKEN" -H "Content-Type: application/json" \
+            --data @- "$GITHUB_SERVER_URL/api/v1/repos/$GITHUB_REPOSITORY/releases"

@@ -1,0 +1,24 @@
+name: renovate
+
+on:
+  schedule:
+    - cron: "15 3 * * 1"
+  workflow_dispatch:
+
+jobs:
+  renovate:
+    runs-on: @@RUNNER_LABEL@@
+    steps:
+      - uses: actions/checkout@v4
+      # The dev shell provides the package manager for the lock file, the host provides nix for flake.lock.
+      - run: nix develop --command nix run --inputs-from . nixpkgs#renovate
+        env:
+          RENOVATE_PLATFORM: gitea
+          RENOVATE_ENDPOINT: ${{ github.server_url }}/api/v1
+          RENOVATE_REPOSITORIES: ${{ github.repository }}
+          RENOVATE_TOKEN: ${{ secrets.RENOVATE_TOKEN }}
+          # VARIANT rust
+          RENOVATE_ALLOWED_COMMANDS: '["^nix flake update rust-overlay$"]'
+          # VARIANT typescript with nix/package.nix
+          RENOVATE_ALLOWED_COMMANDS: '["^just pnpm-hash$"]'
+          # END VARIANT
