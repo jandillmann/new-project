@@ -8,5 +8,14 @@
   },
   "repository": "https://github.com/jandillmann/new-project",
   "license": "MIT",
-  "keywords": ["scaffold", "nix", "just", "conventional-commits", "git-cliff", "renovate", "ci", "sub-agents"]
+  "keywords": [
+    "scaffold",
+    "nix",
+    "just",
+    "conventional-commits",
+    "git-cliff",
+    "renovate",
+    "ci",
+    "sub-agents"
+  ]
 }
