@@ -76,8 +76,8 @@ release version:
     if [ "$(git branch --show-current)" != main ]; then echo "not on main"; exit 1; fi
     if [ -n "$(git status --porcelain)" ]; then echo "working tree is dirty"; exit 1; fi
     if git rev-parse -q --verify "refs/tags/{{ version }}" >/dev/null; then echo "tag {{ version }} exists"; exit 1; fi
-    pnpm version "{{ version }}" --no-git-tag-version
-    git-cliff --unreleased --tag "{{ version }}" --prepend CHANGELOG.md
+    pnpm version "{{ version }}" --no-git-tag-version --allow-same-version
+    if [ -f CHANGELOG.md ]; then git-cliff --unreleased --tag "{{ version }}" --prepend CHANGELOG.md; else git-cliff --tag "{{ version }}" --output CHANGELOG.md; fi
     pnpm exec prettier --write CHANGELOG.md package.json
     git add package.json CHANGELOG.md
     git commit -m "chore(release): {{ version }}"
