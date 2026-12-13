@@ -3,6 +3,16 @@
 All notable changes to new-project are in this file, the newest first.
 `just release` writes the section of a version from the commit messages since the version before it.
 
+## [0.2.0] - 2026-12-13
+
+### Added
+
+- Add the access, write and response rules of a web app (`bd2bd65`)
+
+### Fixed
+
+- Release the first version of a typescript project (`1229383`)
+
 ## [0.1.1] - 2026-12-11
 
 ### Performance
