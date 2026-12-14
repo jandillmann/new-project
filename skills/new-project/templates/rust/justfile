@@ -1,6 +1,9 @@
 # Local settings such as DEPLOY_HOST, not in git.
 set dotenv-filename := ".env.local"
 
+# A recipe with *args passes its arguments on as "$@": just test <filter>, just dev --host.
+set positional-arguments
+
 # Build jobs by the free memory: 1.5 GB each after 1 GB for the rest, between 1 and all cores. A CARGO_BUILD_JOBS of the environment wins.
 export CARGO_BUILD_JOBS := env("CARGO_BUILD_JOBS", `cat /proc/meminfo 2>/dev/null | awk -v cores="$(getconf _NPROCESSORS_ONLN)" '/^MemAvailable:/ { jobs = int(($2 / 1048576 - 1) / 1.5) } END { if (jobs == "") jobs = cores; print (jobs < 1 ? 1 : jobs > cores ? cores : jobs) }'`)
 
@@ -22,22 +25,22 @@ fmt-check:
     cargo fmt --all --check
 
 # Run clippy
-lint:
-    cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
+lint *args:
+    cargo clippy --locked --workspace --all-targets --all-features "$@" -- -D warnings
 
 # Run all tests
-test:
-    cargo test --locked --workspace --all-targets --all-features
+test *args:
+    cargo test --locked --workspace --all-targets --all-features "$@"
 
 # VARIANT app: a program, not a library
 # Run the app on its port
-dev:
-    PORT=@@PORT@@ cargo run
+dev *args:
+    PORT=@@PORT@@ cargo run -- "$@"
 # END VARIANT
 
 # Show outdated dependencies
-outdated:
-    cargo outdated --root-deps-only
+outdated *args:
+    cargo outdated --root-deps-only "$@"
 
 # Release build with tests and git hooks in the Nix sandbox
 ci:
@@ -68,8 +71,8 @@ deploy:
 # END VARIANT
 
 # Preview the changelog entries for the unreleased commits
-changelog:
-    git-cliff --unreleased
+changelog *args:
+    git-cliff --unreleased "$@"
 
 # Bump the version, write the changelog, commit and tag; push yourself: release 0.2.0
 release version:

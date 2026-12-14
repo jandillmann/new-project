@@ -1,6 +1,9 @@
 # Local settings such as DEPLOY_HOST, not in git.
 set dotenv-filename := ".env.local"
 
+# A recipe with *args passes its arguments on as "$@": just test <filter>, just dev --host.
+set positional-arguments
+
 # Show the available recipes
 default:
     @just --list
@@ -19,24 +22,24 @@ lint:
     pnpm lint
 
 # Type check
-typecheck:
-    pnpm check
+typecheck *args:
+    pnpm check "$@"
 
 # Unit and integration tests
-test:
-    pnpm test
+test *args:
+    pnpm test "$@"
 
 # Playwright tests
-e2e:
-    pnpm test:e2e
+e2e *args:
+    pnpm test:e2e "$@"
 
 # The checks of the flake in the Nix sandbox: the git hooks, and the package and the VM test when the flake has them
 ci:
     nix flake check
 
 # Start the dev server
-dev:
-    pnpm dev --port @@PORT@@
+dev *args:
+    pnpm dev --port @@PORT@@ "$@"
 
 # VARIANT postgres
 # Start the Postgres of compose.yaml
@@ -61,12 +64,12 @@ pnpm-hash:
 # END VARIANT
 
 # Show outdated dependencies
-outdated:
-    pnpm outdated
+outdated *args:
+    pnpm outdated "$@"
 
 # Preview the changelog entries for the unreleased commits
-changelog:
-    git-cliff --unreleased
+changelog *args:
+    git-cliff --unreleased "$@"
 
 # Set the version, write the changelog, commit and tag on main; push yourself: release 0.2.0
 release version:

@@ -10,6 +10,7 @@ Run `just` inside the dev shell (`direnv allow`, or `nix develop -c just …`). 
 
 - `just check` must pass before a change is done: @@what it runs@@.
 - `just fmt` formats. Run it before `just check`, so the check does not fail on formatting.
+- A recipe that wraps one command takes `*args` and passes them on as `"$@"` (`set positional-arguments`): `just test <filter>`, `just dev --host`.
 <!-- VARIANT app -->
 - `just dev` serves on port @@PORT@@. Ports @@PORTS OF OTHER PROJECTS@@ belong to other projects.
 <!-- END VARIANT -->

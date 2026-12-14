@@ -1,6 +1,6 @@
 # Languages
 
-Every stack gets the same contract: a flake with a pinned toolchain and the prek hooks, a justfile with `check`, `fmt`, `lint`, `test`, `ci`, `changelog` and `release`, and a Renovate manager for its lock file.
+Every stack gets the same contract: a flake with a pinned toolchain and the prek hooks, a justfile with `check`, `fmt`, `lint`, `test`, `ci`, `changelog` and `release` (a recipe that wraps one command passes its arguments on), and a Renovate manager for its lock file.
 
 ## Rust
 
