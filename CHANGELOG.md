@@ -3,6 +3,17 @@
 All notable changes to new-project are in this file, the newest first.
 `just release` writes the section of a version from the commit messages since the version before it.
 
+## [0.3.0] - 2026-12-14
+
+### Added
+
+- List all commits of a version without a change for the user (`5dc65df`)
+
+### Fixed
+
+- Pass the arguments of a just recipe on to its command (`b4d1f2b`)
+- Leave the heading of the version out of a gitea release (`e70eaf8`)
+
 ## [0.2.0] - 2026-12-13
 
 ### Added
