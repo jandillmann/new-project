@@ -29,7 +29,7 @@ A sub-agent commits on the local branch of its issue (section Work), the orchest
 - Do not rewrite or squash commits. Fix a mistake with a new commit.
 - Conventional Commits, imperative, lowercase, no period, with a scope of the list below; a change of the whole repository (`ci`, `docs`, `build`) may go without one: `@@EXAMPLE, for example feat(api): list the open orders@@`. The `commit-msg` hook checks the form with convco.
 - Types: `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `build`, `ci`, `chore`. Scopes: @@SCOPES@@.
-- `CHANGELOG.md` lists only `feat`, `fix`, `perf` and breaking changes (`cliff.toml`). Give `feat` or `fix` to the commit that makes a change usable, and the types of the steps before it to those steps (`refactor`, `test`, `build`, …). Its subject says what changes for the user. Add `!` after the scope for a breaking change. Do not edit `CHANGELOG.md`.
+- `CHANGELOG.md` lists only `feat`, `fix`, `perf` and breaking changes (`cliff.toml`). A version without one lists all its commits. Give `feat` or `fix` to the commit that makes a change usable, and the types of the steps before it to those steps (`refactor`, `test`, `build`, …). Its subject says what changes for the user. Add `!` after the scope for a breaking change. Do not edit `CHANGELOG.md`.
 - The body says why, if the subject does not. It names the reason for a new dependency.
 - A revert adds the full hashes of the reverted commits to `.cliffignore`.
 - Never use `--no-verify`. No attribution lines, no `Co-Authored-By:` trailers.

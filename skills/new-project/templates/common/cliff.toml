@@ -11,7 +11,10 @@ body = """
     ## [Unreleased]
 {% endif -%}
 
-{% for group, commits in commits | group_by(attribute="group") %}
+{% set facing = commits | filter(attribute="group", value="Added") | concat(with=commits | filter(attribute="group", value="Fixed")) | concat(with=commits | filter(attribute="group", value="Performance")) | concat(with=commits | filter(attribute="group", value="Changed")) -%}
+{% if facing | length > 0 %}{% set shown = facing %}{% else %}{% set shown = commits %}{% endif -%}
+
+{% for group, commits in shown | group_by(attribute="group") %}
     ### {{ group | striptags | trim | upper_first }}
     {% for commit in commits %}
         - {% if commit.breaking %}**Breaking:** {% endif %}{{ commit.message | upper_first | trim }}{% if commit.breaking and commit.breaking_description and commit.breaking_description != commit.message %}. {{ commit.breaking_description | replace(from="\n", to=" ") | upper_first | trim }}{% endif %} ({% if commit.links %}{% for link in commit.links | unique(attribute="text") %}[{{ link.text }}]({{ link.href }}){% if not loop.last %}, {% endif %}{% endfor %}{% else %}`{{ commit.id | truncate(length=7, end="") }}`{% endif %})\
@@ -29,8 +32,8 @@ commit_preprocessors = [
 ]
 filter_unconventional = true
 split_commits = false
-# The changelog lists what changes for a user: feat, fix, perf and breaking changes. The other types
-# stay in the git history only.
+# The changelog lists what changes for a user: feat, fix, perf and breaking changes. A version without
+# such a commit lists all its commits.
 commit_parsers = [
   { message = "^chore\\(release\\)", skip = true },
   { message = "^[a-z]+(\\([^)]*\\))?!?: revert ", skip = true },
@@ -41,7 +44,12 @@ commit_parsers = [
   { message = "^fix", group = "Fixed" },
   { message = "^perf", group = "Performance" },
   { field = "breaking", pattern = "true", group = "Changed" },
-  { message = "^(refactor|test|docs|build|ci|chore|style)", skip = true },
+  { message = "^refactor", group = "Refactoring" },
+  { message = "^docs", group = "Documentation" },
+  { message = "^test", group = "Testing" },
+  { message = "^ci", group = "CI" },
+  { message = "^build", group = "Build" },
+  { message = "^(chore|style)", group = "Other" },
 ]
 protect_breaking_commits = false
 # `Refs #<n>`, `Closes #<n>` and `(#<n>)` link to the issue.
