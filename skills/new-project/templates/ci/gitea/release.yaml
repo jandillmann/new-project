@@ -16,7 +16,8 @@ jobs:
         env:
           TOKEN: ${{ secrets.GITEA_TOKEN }}
         run: |
-          nix develop --command git-cliff --latest --strip header | sed 1d > notes.md
+          # The release has the tag as its title, so the heading of the version goes.
+          nix develop --command git-cliff --latest --strip header | sed '/^## \[/d' | sed '/./,$!d' > notes.md
           nix run --inputs-from . nixpkgs#jq -- -n \
             --arg tag "$GITHUB_REF_NAME" --rawfile body notes.md \
             '{tag_name: $tag, name: $tag, body: $body}' \
