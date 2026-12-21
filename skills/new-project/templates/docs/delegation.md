@@ -5,7 +5,7 @@ One agent orchestrates the work on this repository. It writes the issues, and it
 ## Roles
 
 - The orchestrator runs on the model of the session: @@ORCHESTRATOR_MODEL@@ with the effort @@ORCHESTRATOR_EFFORT@@ (`/model`). It reads the code, writes the issues, makes the decisions, writes the briefs and reviews the result.
-- A sub-agent runs on @@SUBAGENT_MODEL@@ with the effort @@SUBAGENT_EFFORT@@ (`Agent` tool with `model: "@@SUBAGENT_MODEL@@"` and `effort: "@@SUBAGENT_EFFORT@@"`). It implements one issue, or a small group of issues that change the same code.
+- A sub-agent runs on @@SUBAGENT_MODEL@@ with the effort @@SUBAGENT_EFFORT@@, or @@SUBAGENT_EFFORT_SIMPLE@@ for a simple issue such as a text or new pictures (`Agent` tool with `model: "@@SUBAGENT_MODEL@@"` and `effort`). It implements one issue, or a small group of issues that change the same code.
 - The orchestrator starts a sub-agent only when the user names the issue and gives the command, or released a queue of issues for a run without the user.
 - One sub-agent works at a time. Two sub-agents in one checkout change the same files, and the `just check` of one fails on the unfinished work of the other.
 <!-- VARIANT main -->
