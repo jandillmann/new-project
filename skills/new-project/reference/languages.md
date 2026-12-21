@@ -30,6 +30,7 @@ Templates: `templates/node/`.
 - Prettier formats through the hook `prettier-pnpm` of the flake, so the hook uses the plugins of `package.json`.
 - A stack that works with this setup: SvelteKit (adapter-node), Tailwind CSS, Drizzle ORM with Postgres. Each test file gets its own database. Postgres for development runs from `compose.yaml` on a free port.
 - Vite: `server.allowedHosts` lists the host names from which the user opens the dev server (the name of the machine, the domain of the VPN), never `true`. `just dev --host` serves it to the network.
+- Vite: `just check`, `just e2e` and a build leave a running `just dev` alone. Vitest and the dev server of the e2e tests get their own output directory (SvelteKit: `outDir` per mode) and their own `cacheDir`. `server.watch.ignored` holds the build directory. The dev server of the e2e tests runs with `--bypass-lock`, because Vite allows one dev server per project.
 - Components, two ways (`reference/ui.md`):
   - A headless library (Bits UI for Svelte) with styles of the project.
   - shadcn-svelte: its CLI (`pnpm dlx shadcn-svelte@latest init`, then `add <component>`) copies styled components built on Bits UI into `src/lib/components/ui/` and writes the theme as CSS variables. Renovate does not update the copied components; `shadcn-svelte update` does, and its diff needs a review like own code. For React, the same is shadcn/ui.

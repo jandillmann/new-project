@@ -8,4 +8,5 @@ Known failures of this setup that the comments of the templates do not show.
 - Every new checkout or worktree builds its own `target` or `node_modules`. Use no extra worktree for a small fix, and remove a worktree when its work is merged.
 - A test never waits for an fsync. Open test databases without synchronous writes.
 - Prove a time-dependent test with libfaketime as the test runner, and a load-dependent one with many copies pinned to one core (`taskset -c 0`).
+- `just check`, the tests and a build must not stop, reload or break a running dev server of the user: no shared output or cache directory, no lock against a second dev server. `reference/languages.md` has the settings for Vite.
 - Never `pkill -f <pattern>` with a pattern of the own command line: it kills the own shell. Use `pkill -x <name>`.
