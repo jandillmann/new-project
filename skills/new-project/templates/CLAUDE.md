@@ -99,6 +99,7 @@ When the second instance of a kind exists (a route, a service, a page, a test, a
 - Default to no comment. A comment or doc comment is one sentence.
 - Tests never call a real network service or a paid API. They use fakes in the test process.
 - Tests pass at any time of day, on any date, in summer time and under load. Take the time from an injected clock. A test that fails only under load or at some hours is a defect of the test.
+- Every name in the code is English, whatever the language of the UI: routes and URL paths, query parameters, form fields, tables and columns, types, functions, variables, files and tests. Only the text that a user reads is in @@the language of the UI@@.
 @@LANGUAGE RULES from reference/languages.md@@
 
 ## Tools
