@@ -84,6 +84,7 @@ Commit each part on `main` as soon as it is complete and its check passes, with 
 Write the issues as `templates/docs/delegation.md` (section "The issue") describes: the title is the subject of the commit that closes the issue, one issue is one change for one sub-agent, the body names the check. Name in each issue the issue that comes before it. The forge CLI posts under the user's name, so write as the user.
 
 - For a project with a UI, the first issue is the design proposal (`reference/ui.md`, section Design proposal), for example `docs(ui): choose the look of the app`. The next issue builds the shell of the app in the chosen look.
+- For a project with data and a UI, an early issue adds `just seed` (demo data of invented people and places; a second run changes nothing) and `just screenshots [names]` (the pictures of `docs/screenshots/`, from the demo data on a fixed date).
 - For a web app, an issue before the first page builds the rules of `reference/web.md` with their tests, for example `feat(auth): guard every route and refuse writes from other sites`.
 - Ideas beyond the first milestone get the label `proposal`.
 
