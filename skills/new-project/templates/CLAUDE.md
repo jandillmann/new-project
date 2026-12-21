@@ -92,7 +92,7 @@ Every line of `CLAUDE.md` costs attention in every session. Keep it and the topi
 
 ## How to add
 
-When the second instance of a kind exists (a route, a service, a page, a test, a setting), add a recipe for it here: the files to touch and the steps, in a few lines. A recipe keeps the briefs short.
+`docs/recipes.md` has a recipe for each kind of thing that exists twice (a route, a service, a page, a test, a setting): the files to touch and the steps, in a few lines. Add a recipe when the second instance of a kind exists, and read it before you add a third. A recipe keeps the briefs short.
 
 ## Code
 
