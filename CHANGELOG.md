@@ -3,6 +3,22 @@
 All notable changes to new-project are in this file, the newest first.
 `just release` writes the section of a version from the commit messages since the version before it.
 
+## [0.4.0] - 2026-12-21
+
+### Added
+
+- Keep every name in the code english, whatever the language of the ui (`23af594`)
+- Ask for tenants and keep their data apart from the start (`3d1287d`)
+- Take the look of an existing app of the user (`3eea39d`)
+- Give a sub-agent a lower effort for a simple issue (`65708b2`)
+- Keep the recipes in docs/recipes.md (`869b66a`)
+- Add the demo data and the screenshots as early issues (`9ff78ec`)
+
+### Fixed
+
+- Let the user open the dev server and sign in from another device (`2fef2e4`)
+- Keep the dev server of the user running during the checks (`efb621f`)
+
 ## [0.3.0] - 2026-12-14
 
 ### Added
