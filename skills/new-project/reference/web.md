@@ -13,6 +13,15 @@ Rules for a project with pages or an API that a browser calls. Step 4 writes the
 - A session or API token has 32 random bytes. The database stores only its SHA-256 hash.
 - Code compares a password or a configured token in constant time.
 
+## Tenants
+
+When several groups use the app and their data must stay apart:
+
+- Every record belongs to one organization. A user is a member of one or more organizations.
+- With Postgres, row level security keeps the organizations apart. The app connects with a role without `SUPERUSER` and `BYPASSRLS`, and refuses to start with such a role.
+- A request sets the organization of the session in its transaction. It never takes the organization from the input.
+- A test reads and writes as one organization and finds none of the rows of another, through pages, the API and each endpoint for programs.
+
 ## Writes and reads
 
 - Every write goes through one function per use case in one module (`services/`): it validates the input with a schema, writes in one transaction and throws one error type. Routes, API handlers, jobs and endpoints for programs only call these functions.
