@@ -9,7 +9,7 @@ Rules for a project with pages or an API that a browser calls. Step 4 writes the
 - Each request with a method other than GET, HEAD and OPTIONS needs an `Origin` equal to the origin of the app, whatever its content type. A request without `Origin` is refused. Read what the CSRF check of the framework covers: some skip JSON or allow no exception for a path, and some have none.
 - A path that authenticates without cookies (a signature, a bearer token) is exempt from the `Origin` rule. It is in one list, with a test.
 - A GET request changes nothing.
-- The session cookie is `HttpOnly`, `Secure`, `SameSite=Lax` and `Path=/`.
+- The session cookie is `HttpOnly`, `SameSite=Lax` and `Path=/`, and `Secure` except on the dev server over http: a browser drops a `Secure` cookie that comes over http from a host other than `localhost`, so the sign-in from another device fails.
 - A session or API token has 32 random bytes. The database stores only its SHA-256 hash.
 - Code compares a password or a configured token in constant time.
 
