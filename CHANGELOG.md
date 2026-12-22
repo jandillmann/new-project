@@ -3,6 +3,13 @@
 All notable changes to new-project are in this file, the newest first.
 `just release` writes the section of a version from the commit messages since the version before it.
 
+## [0.4.1] - 2026-12-22
+
+### Added
+
+- Propose opus with effort xhigh for the orchestrator (`4fd0ccc`)
+- Read the llms.txt of topcoat at the pinned version (`dce111e`)
+
 ## [0.4.0] - 2026-12-21
 
 ### Added
