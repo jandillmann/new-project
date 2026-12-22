@@ -18,6 +18,7 @@ Templates: `templates/rust/`.
 - Framework notes:
   - A framework with its own CLI (formatter, dev server, asset bundler): package the CLI in `nix/<cli>.nix` at the version of the crate, and disable the crate in Renovate so that crate and CLI move together.
   - axum for an API server.
+  - topcoat (server-rendered web apps): its `llms.txt` describes the API (https://github.com/tokio-rs/topcoat/blob/main/llms.txt). `CLAUDE.md`, section Tools, says to read it before code that uses topcoat, at the tag of the pinned version (`https://raw.githubusercontent.com/tokio-rs/topcoat/v<version>/llms.txt`), and each brief of such an issue names it. `just fmt` and `just check` also run `topcoat fmt` and `topcoat fmt --check`. The same holds for any framework with an `llms.txt`.
 - Ship as a Nix package (`nix/package.nix`), a docker image from Nix (`nix/docker.nix`), or a NixOS module (`reference/services.md`, Operations).
 
 ## TypeScript
